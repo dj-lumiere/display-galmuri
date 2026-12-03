@@ -23,13 +23,15 @@ import extra16 as E16
 UNIT = 100                 # GalmuriMono11: a pixel is 100 units (12 px em, UPM 1200)
 # (the cell 8 x 16 half width and 16 x 16 full width, Lumi 2026-12-03: GalmuriMono11's 6 x 14 and 12 x 14 set in the
 # middle, one dot of margin above and below and one (half) or two (full) at each side; the baseline under row 13)
-UPM, ASC, DESC = 1600, 1300, -300
+# (1 em = 14.55 dots: 1.1 times 1.002's size, where the whole 16-dot cell was the em and text looked small in the
+# Windows font preview, Lumi 2026-12-03; the line is 16 dots, 1.1 em)
+UPM, ASC, DESC = 1455, 1300, -300
 ROWS = 16
 HALF, FULL = 8, 16
 PUA_PZ, PUA_GJ = 0xF100, 0xF110      # 평자 0-F and 갖은자 0-F (Galmuri uses U+E000-E0DB and U+F020-F03D)
 R = 0.42 * UNIT            # a dot's radius at 400 (0.84 of the pitch: the dots almost touch, the grid stays visible)
 R_THIN, R_BLACK = 0.225 * UNIT, 0.55 * UNIT   # at 100 and 900
-VER = "Version 1.002"
+VER = "Version 1.003"
 COPY = ("Copyright (c) 2019-2025 Lee Minseo (Galmuri, quiple@quiple.dev). "
         "Copyright 2026 dj-lumiere (the dot-matrix version).")
 LIC = "This Font Software is licensed under the SIL Open Font License, Version 1.1."

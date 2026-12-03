@@ -33,7 +33,7 @@ p { margin: 0 0 10px; max-width: 68ch; color: var(--sub); }
 .panel { background: var(--panel); border-radius: 6px; padding: 12px; overflow-x: auto; }
 .led { font-family: "DisplayGalmuri LED", monospace; color: var(--lit); font-palette: --custom; line-height: 1; white-space: pre; margin: 0; }
 .led.plain { font-family: "DisplayGalmuri", monospace; }
-.title { font-size: 48px; }
+.title { font-size: 43.65px; }
 .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
 .ctl { display: grid; gap: 4px; min-width: 0; }
 .ctl label, .ctl .lab { font-size: 13px; color: var(--sub); }
@@ -47,7 +47,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .num { font-variant-numeric: tabular-nums; color: var(--ink); }
 .digits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .digit { background: var(--housing); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; gap: 12px; align-items: center; }
-.digit .led { font-size: 48px; }
+.digit .led { font-size: 43.65px; }
 .digit small { display: block; color: var(--sub); font-size: 12px; }
 .digit b { font-weight: 600; }
 pre.css { background: #15120f; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font: 13px/1.5 ui-monospace, monospace; color: var(--ink); margin: 0; }
@@ -72,7 +72,7 @@ def f(x): return x != y  # 한글 주석
 すべての人間は、生まれながらにして自由 驛 處
 ┌──┬──┐ ╔══╦══╗ ░▒▓█ ÀÉñü ±×÷ 0123</textarea>
     <div class="controls">
-      <div class="ctl"><label for="size">크기 <span class="num" id="sizeV">32</span>px</label><input id="size" type="range" min="16" max="96" step="16" value="32"></div>
+      <div class="ctl"><label for="size">크기: 점 하나 = <span class="num" id="sizeV">2</span>화소</label><input id="size" type="range" min="1" max="6" step="1" value="2"></div>
       <div class="ctl"><label for="wght">굵기(점 크기) <span class="num" id="wghtV">400</span></label><input id="wght" type="range" min="100" max="900" step="10" value="400"></div>
       <div class="ctl"><span class="lab">판</span>
         <div class="seg" role="group" aria-label="판 종류"><button id="mLed" aria-pressed="true">LED (꺼진 점)</button><button id="mPlain" aria-pressed="false">켜진 점만</button></div></div>
@@ -115,8 +115,9 @@ const PRESETS = [
 let led = true;
 
 function apply() {
-  const size = +$('size').value, w = +$('wght').value;
-  $('sizeV').textContent = size; $('wghtV').textContent = w;
+  // (1 em is 14.55 dots: a font size of k x 14.55 px puts each dot on k screen pixels)
+  const k = +$('size').value, size = k * 1455 / 100, w = +$('wght').value;
+  $('sizeV').textContent = k; $('wghtV').textContent = w;
   const lit = $('cLit').value, unlit = $('cUnlit').value, bg = $('cBg').value;
   $('pal').textContent = `@font-palette-values --custom { font-family: "DisplayGalmuri LED"; override-colors: 0 ${unlit}; }`;
   document.documentElement.style.setProperty('--lit', lit);
