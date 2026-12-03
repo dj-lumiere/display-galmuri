@@ -29,7 +29,7 @@ HALF, FULL = 8, 16
 PUA_PZ, PUA_GJ = 0xF100, 0xF110      # 평자 0-F and 갖은자 0-F (Galmuri uses U+E000-E0DB and U+F020-F03D)
 R = 0.42 * UNIT            # a dot's radius at 400 (0.84 of the pitch: the dots almost touch, the grid stays visible)
 R_THIN, R_BLACK = 0.225 * UNIT, 0.55 * UNIT   # at 100 and 900
-VER = "Version 1.001"
+VER = "Version 1.002"
 COPY = ("Copyright (c) 2019-2025 Lee Minseo (Galmuri, quiple@quiple.dev). "
         "Copyright 2026 dj-lumiere (the dot-matrix version).")
 LIC = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
@@ -143,6 +143,9 @@ def build(out_dir, led):
     # full-width 16 x 16 cell is two half cells, as in every CJK monospace font)
     fb.setupPost(isFixedPitch=1)
     fb.font["OS/2"].panose.bFamilyType = 2; fb.font["OS/2"].panose.bProportion = 9
+    # (the code pages Galmuri declares: Latin 1 and 2, Cyrillic, Greek, Turkish, Japanese, Korean; with none, GDI and
+    # the Windows font preview drew nothing)
+    fb.font["OS/2"].ulCodePageRange1 = 0x000A001F; fb.font["OS/2"].ulCodePageRange2 = 0
     # (weight = the lit dot's size, Lumi 2026-12-03: 100 a dot 45% of the pitch across, 400 84%, 900 110% so neighbours
     # touch and a stroke reads as one line; only "dot" varies, every glyph is made of it, so the axis costs nothing)
     from fontTools.ttLib.tables.TupleVariation import TupleVariation
