@@ -31,7 +31,7 @@ h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; text-wrap: balance; }
 p { margin: 0 0 10px; max-width: 68ch; color: var(--sub); }
 .housing { background: var(--housing); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 14px; }
 .panel { background: var(--panel); border-radius: 6px; padding: 12px; overflow-x: auto; }
-.led { font-family: "DisplayGalmuri LED", monospace; color: var(--lit); font-palette: --custom; line-height: 1; white-space: pre; margin: 0; }
+.led { font-family: "DisplayGalmuri LED", monospace; color: var(--lit); font-palette: --custom; line-height: calc(1em * 1600 / 1455);  /* 16 dots, 1.1em */ white-space: pre; margin: 0; }
 .led.plain { font-family: "DisplayGalmuri", monospace; }
 .title { font-size: 43.65px; }
 .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
@@ -139,7 +139,7 @@ function apply() {
   font-variation-settings: "wght" ${w};
   color: ${lit};
   background: ${bg};
-  line-height: 1;
+  line-height: calc(1em * 1600 / 1455);  /* 16 dots, 1.1em */
 }`;
 }
 const pre = $('presets');
