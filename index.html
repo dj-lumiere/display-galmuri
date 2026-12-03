@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisplayGalmuri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: one dark LED housing on top (the display and its controls), then the digit table, samples and the CSS to copy */
+@font-face { font-family: "DisplayGalmuri LED"; src: url("fonts/woff2/DisplayGalmuriLED.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "DisplayGalmuri"; src: url("fonts/woff2/DisplayGalmuri.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  color-scheme: dark;
+  --bg: #141210;        /* the room around the housing */
+  --housing: #1f1c19;   /* the display's case */
+  --line: #3a352f;
+  --ink: #ece6dc;
+  --sub: #a59d91;
+  --amber: #ffa828;
+  --ui: "IBM Plex Sans KR", system-ui, sans-serif;
+  --lit: #ffa828; --unlit: #3a2618; --panel: #120e0b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { margin: 0; font-size: 15px; font-weight: 600; color: var(--sub); letter-spacing: .08em; text-transform: uppercase; }
+h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; text-wrap: balance; }
+p { margin: 0 0 10px; max-width: 68ch; color: var(--sub); }
+.housing { background: var(--housing); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 14px; }
+.panel { background: var(--panel); border-radius: 6px; padding: 12px; overflow-x: auto; }
+.led { font-family: "DisplayGalmuri LED", monospace; color: var(--lit); font-palette: --custom; line-height: 1; white-space: pre; margin: 0; }
+.led.plain { font-family: "DisplayGalmuri", monospace; }
+.title { font-size: 48px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.ctl { display: grid; gap: 4px; min-width: 0; }
+.ctl label, .ctl .lab { font-size: 13px; color: var(--sub); }
+input[type=range] { width: 170px; accent-color: var(--amber); }
+input[type=color] { width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; }
+textarea { width: 100%; min-height: 96px; background: #15120f; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 14px/1.5 ui-monospace, monospace; resize: vertical; }
+button { font: inherit; font-size: 14px; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.num { font-variant-numeric: tabular-nums; color: var(--ink); }
+.digits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.digit { background: var(--housing); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; gap: 12px; align-items: center; }
+.digit .led { font-size: 48px; }
+.digit small { display: block; color: var(--sub); font-size: 12px; }
+.digit b { font-weight: 600; }
+pre.css { background: #15120f; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font: 13px/1.5 ui-monospace, monospace; color: var(--ink); margin: 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) { .led { transition: font-variation-settings .2s; } }
+</style>
+<style id="pal">@font-palette-values --custom { font-family: "DisplayGalmuri LED"; override-colors: 0 #3a2618; }</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="housing">
+    <h1>DisplayGalmuri</h1>
+    <div class="panel"><p class="led title" id="title">DisplayGalmuri 갈무리 8×16</p></div>
+    <p>갈무리의 화소를 둥근 점으로 다시 그린 도트 매트릭스 폰트입니다. <a href="https://github.com/dj-lumiere/display-galmuri/releases/latest" style="color:var(--amber)">내려받기</a> · <a href="https://github.com/dj-lumiere/display-galmuri" style="color:var(--amber)">GitHub</a> · SIL OFL 1.1</p>
+  </header>
+
+  <section class="housing" aria-labelledby="t-try">
+    <h2 id="t-try">써 보기</h2>
+    <textarea id="text" spellcheck="false" aria-label="표시할 글">다람쥐 헌 쳇바퀴에 타고파. Hello, World!
+def f(x): return x != y  # 한글 주석
+すべての人間は、生まれながらにして自由 驛 處
+┌──┬──┐ ╔══╦══╗ ░▒▓█ ÀÉñü ±×÷ 0123</textarea>
+    <div class="controls">
+      <div class="ctl"><label for="size">크기 <span class="num" id="sizeV">32</span>px</label><input id="size" type="range" min="16" max="96" step="16" value="32"></div>
+      <div class="ctl"><label for="wght">굵기(점 크기) <span class="num" id="wghtV">400</span></label><input id="wght" type="range" min="100" max="900" step="10" value="400"></div>
+      <div class="ctl"><span class="lab">판</span>
+        <div class="seg" role="group" aria-label="판 종류"><button id="mLed" aria-pressed="true">LED (꺼진 점)</button><button id="mPlain" aria-pressed="false">켜진 점만</button></div></div>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span class="lab">색 조합</span>
+        <div class="seg" role="group" aria-label="색 조합" id="presets"></div></div>
+      <div class="ctl"><label for="cLit">켜진 점</label><input id="cLit" type="color" value="#ffa828"></div>
+      <div class="ctl"><label for="cUnlit">꺼진 점</label><input id="cUnlit" type="color" value="#3a2618"></div>
+      <div class="ctl"><label for="cBg">바탕</label><input id="cBg" type="color" value="#120e0b"></div>
+    </div>
+    <div class="panel"><pre class="led" id="out"></pre></div>
+  </section>
+
+  <section aria-labelledby="t-digits">
+    <h2 id="t-digits">평자와 갖은자</h2>
+    <p>16진 숫자입니다. 평자(반각)는 U+F100~F10F, 갖은자(전각)는 U+F110~F11F에 있습니다. 가지 자리는 위 왼쪽 8, 위 오른쪽 4, 아래 왼쪽 2, 아래 오른쪽 1입니다.</p>
+    <div class="digits" id="digits"></div>
+  </section>
+
+  <section class="housing" aria-labelledby="t-css">
+    <h2 id="t-css">CSS로 색 정하기</h2>
+    <p>켜진 점은 <code>color</code>를 따르고, 꺼진 점은 팔레트 색 0번입니다. 아래는 지금 고른 색입니다.</p>
+    <pre class="css" id="css"></pre>
+    <div class="row"><button id="copy">CSS 복사</button><span id="copied" class="lab" aria-live="polite"></span></div>
+  </section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NAMES = ['마','미','모','무','나','니','노','누','타','티','토','투','카','키','코','쿠'];
+const PRESETS = [
+  {name: '호박색', lit: '#ffa828', unlit: '#3a2618', bg: '#120e0b'},
+  {name: '녹색', lit: '#5aff8c', unlit: '#12301c', bg: '#08100b'},
+  {name: '빨강', lit: '#ff463c', unlit: '#381414', bg: '#0e0808'},
+  {name: '흰 글자 파랑 판', lit: '#f4f6ff', unlit: '#1c2c66', bg: '#101a44'},
+  {name: '종이', lit: '#1e1e1e', unlit: '#d4d2cc', bg: '#f4f3ee'}
+];
+let led = true;
+
+function apply() {
+  const size = +$('size').value, w = +$('wght').value;
+  $('sizeV').textContent = size; $('wghtV').textContent = w;
+  const lit = $('cLit').value, unlit = $('cUnlit').value, bg = $('cBg').value;
+  $('pal').textContent = `@font-palette-values --custom { font-family: "DisplayGalmuri LED"; override-colors: 0 ${unlit}; }`;
+  document.documentElement.style.setProperty('--lit', lit);
+  document.documentElement.style.setProperty('--panel', bg);
+  for (const el of document.querySelectorAll('.led')) {
+    el.classList.toggle('plain', !led);
+    el.style.fontVariationSettings = `"wght" ${w}`;
+  }
+  $('out').style.fontSize = size + 'px';
+  $('out').textContent = $('text').value;
+  $('css').textContent =
+`@font-palette-values --my-led {
+  font-family: "DisplayGalmuri LED";
+  override-colors: 0 ${unlit};
+}
+.display {
+  font-family: "DisplayGalmuri LED";
+  font-palette: --my-led;
+  font-variation-settings: "wght" ${w};
+  color: ${lit};
+  background: ${bg};
+  line-height: 1;
+}`;
+}
+const pre = $('presets');
+PRESETS.forEach((p, i) => {
+  const b = document.createElement('button'); b.textContent = p.name; b.setAttribute('aria-pressed', i === 0);
+  b.addEventListener('click', () => {
+    $('cLit').value = p.lit; $('cUnlit').value = p.unlit; $('cBg').value = p.bg;
+    for (const x of pre.children) x.setAttribute('aria-pressed', x === b);
+    apply();
+  });
+  pre.appendChild(b);
+});
+for (const id of ['size', 'wght', 'cLit', 'cUnlit', 'cBg', 'text']) $(id).addEventListener('input', () => {
+  if (id.startsWith('c')) for (const x of pre.children) x.setAttribute('aria-pressed', false);
+  apply();
+});
+function mode(isLed) {
+  led = isLed; $('mLed').setAttribute('aria-pressed', isLed); $('mPlain').setAttribute('aria-pressed', !isLed); apply();
+}
+$('mLed').addEventListener('click', () => mode(true));
+$('mPlain').addEventListener('click', () => mode(false));
+
+const dg = $('digits');
+for (let v = 0; v < 16; v++) {
+  const d = document.createElement('div'); d.className = 'digit';
+  const g = document.createElement('p'); g.className = 'led';
+  g.textContent = String.fromCodePoint(0xF100 + v) + String.fromCodePoint(0xF110 + v);
+  const t = document.createElement('div');
+  t.innerHTML = `<b>${v.toString(16).toUpperCase()} · ${NAMES[v]}</b><small>U+F1${(v).toString(16).toUpperCase().padStart(2, '0')} · U+F11${v.toString(16).toUpperCase()}</small>`;
+  d.append(g, t); dg.appendChild(d);
+}
+$('copy').addEventListener('click', () => {
+  const s = $('css').textContent;
+  navigator.clipboard.writeText(s).then(() => { $('copied').textContent = '복사했습니다'; },
+    () => { const r = document.createRange(); r.selectNodeContents($('css')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copied').textContent = '선택했습니다. Ctrl+C로 복사하세요'; });
+});
+apply();
+}
+</script>
+
+</body>
+</html>
