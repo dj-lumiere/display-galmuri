@@ -88,8 +88,8 @@ def f(x): return x != y  # 한글 주석
   </section>
 
   <section aria-labelledby="t-digits">
-    <h2 id="t-digits">평자와 갖은자</h2>
-    <p>16진 숫자 두 벌입니다(둘 다 반각). 평자(U+F100~F10F)는 손으로 쓰는 숫자로, 0~7의 모양에 세로획을 더하면 8~F가 됩니다. 갖은자(U+F110~F11F)는 고쳐 쓰기를 막는 정식 숫자로, 세로획에 위 표시(높은 두 비트)와 아래 표시(낮은 두 비트)가 붙습니다. 표시는 가로획, ∧, ∨, 고리입니다.</p>
+    <h2 id="t-digits">평자</h2>
+    <p>16진 숫자입니다(반각, U+F100~F10F). 8~F는 0~7의 모양을 뒤집거나 돌려 세로획에 붙인 것이라, 어느 숫자에 획을 더해도 다른 숫자가 되지 않습니다.</p>
     <div class="digits" id="digits"></div>
   </section>
 
@@ -105,6 +105,7 @@ def f(x): return x != y  # 한글 주석
 {
 const $ = id => document.getElementById(id);
 const NAMES = ['마','미','모','무','나','니','노','누','타','티','토','투','카','키','코','쿠'];
+const ORDER = ["보통 0처럼", "오른쪽 위부터 / - /", "왼쪽 위부터 한 획", "오른쪽 위부터 한 획", "오른쪽 위부터 한 획", "왼쪽 위부터 한 획", "왼쪽 위부터 \\ | /", "오른쪽 위부터 한 획", "가운데 위부터 / \\ | \\ /", "왼쪽 위부터 >, 다음에 - |", "왼쪽 아래부터 고리, 다음에 가운데 세로획", "왼쪽 위부터 쭉, 다음에 사선", "왼쪽 위부터, 다음에 사선", "왼쪽 위부터 _ | \\ /", "왼쪽 위부터 _ | \\", "왼쪽 위부터 - | / |"];
 const PRESETS = [
   {name: '호박색', lit: '#ffa828', unlit: '#3a2618', bg: '#120e0b'},
   {name: '녹색', lit: '#5aff8c', unlit: '#12301c', bg: '#08100b'},
@@ -166,9 +167,9 @@ const dg = $('digits');
 for (let v = 0; v < 16; v++) {
   const d = document.createElement('div'); d.className = 'digit';
   const g = document.createElement('p'); g.className = 'led';
-  g.textContent = String.fromCodePoint(0xF100 + v) + String.fromCodePoint(0xF110 + v);
+  g.textContent = String.fromCodePoint(0xF100 + v);
   const t = document.createElement('div');
-  t.innerHTML = `<b>${v.toString(16).toUpperCase()} · ${NAMES[v]}</b><small>U+F1${(v).toString(16).toUpperCase().padStart(2, '0')} · U+F11${v.toString(16).toUpperCase()}</small>`;
+  t.innerHTML = `<b>${v.toString(16).toUpperCase()} · ${NAMES[v]}</b><small>U+F10${v.toString(16).toUpperCase()}</small><small>${ORDER[v]}</small>`;
   d.append(g, t); dg.appendChild(d);
 }
 $('copy').addEventListener('click', () => {
