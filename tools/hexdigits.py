@@ -1,27 +1,56 @@
-"""평자 and 갖은자, the sixteen hexadecimal digits of the 8 x 16 terminal (Lumi's "8×16 단말기 화면" page, its pz() and
-gj() as they are): (x, y) pixels, x across, y down from the cell's top row. 평자 is half width (8 x 16, ink 7 x 14),
-갖은자 full width (16 x 16, ink 15 x 14). The branches: upper left 8, upper right 4, lower left 2, lower right 1."""
+"""평자 and 갖은자, the sixteen hexadecimal digits of Lumi's world (2026-12-03), both half width (an 8 x 16 cell,
+ink in columns 0-6, rows 1-14). pz(v) and gj(v) -> [(x, y)] pixels, y down.
+  평자   eight base shapes for 0-7 (O ϟ ɣ ε step ζ ✕-closed bracket-leg) and the same shapes crossed by an upright
+         stem for 8-F (the stem is the eights bit; 8 is 0's ring turned lozenge)
+  갖은자 a stem with a top mark (the high two bits) and a bottom mark (the low two), each a bar, ∧, ∨ or ring, both
+         always there, so no digit becomes another by adding a stroke (value = top x 4 + bottom)"""
+
+
+def line(a, b):
+    (x0, y0), (x1, y1) = a, b; pts = []
+    dx, dy = abs(x1 - x0), -abs(y1 - y0); sx = 1 if x0 < x1 else -1; sy = 1 if y0 < y1 else -1; e = dx + dy
+    while True:
+        pts.append((x0, y0))
+        if (x0, y0) == (x1, y1): return pts
+        e2 = 2 * e
+        if e2 >= dy: e += dy; x0 += sx
+        if e2 <= dx: e += dx; y0 += sy
+
+
+BASE = {
+    0: [[(2, 1), (4, 1), (5, 2), (6, 4), (6, 11), (5, 13), (4, 14), (2, 14), (1, 13), (0, 11), (0, 4), (1, 2), (2, 1)]],
+    1: [[(6, 1), (0, 6), (6, 9), (0, 14)]],
+    2: [[(1, 1), (5, 8), (5, 12), (4, 14), (2, 14), (1, 12), (1, 8), (5, 1)]],
+    3: [[(5, 2), (4, 1), (2, 1), (1, 2), (1, 5), (3, 7), (1, 9), (1, 12), (2, 14), (4, 14), (5, 13)]],
+    4: [[(1, 14), (1, 8), (5, 8), (5, 1)]],
+    5: [[(1, 1), (5, 1), (1, 9), (1, 13), (2, 14), (5, 14), (6, 13)]],
+    6: [[(0, 1), (6, 14), (6, 1), (0, 14)]],
+    7: [[(6, 1), (1, 1), (1, 7), (6, 14)]],
+}
+LOZENGE = [[(3, 1), (0, 7), (0, 8), (3, 14), (6, 8), (6, 7), (3, 1)]]
 
 
 def pz(v):
-    p = [(3, y) for y in range(1, 15)]
-    if v == 0:
-        p += [(2, 4), (4, 4), (1, 5), (5, 5), (0, 6), (6, 6), (0, 7), (6, 7), (0, 8), (6, 8), (0, 9), (6, 9), (1, 10), (5, 10), (2, 11), (4, 11)]
-        return p
-    arm = [(2, 6), (1, 5), (0, 4), (0, 3), (0, 2), (0, 1)]
-    for bit, right, low in ((8, 0, 0), (4, 1, 0), (2, 0, 1), (1, 1, 1)):
-        if v & bit:
-            p += [((6 - x) if right else x, (15 - y) if low else y) for x, y in arm]
-    return p
+    pts = set()
+    for path in (LOZENGE if v == 8 else BASE[v & 7]):
+        for a, b in zip(path, path[1:]):
+            pts.update(line(a, b))
+    if v >= 8:
+        pts.update((3, y) for y in range(1, 15))
+    return sorted(pts)
+
+
+def _mark(kind, cy):
+    if kind == 0:
+        return [(x, cy) for x in range(1, 6)]
+    if kind == 1:
+        return line((1, cy + 1), (3, cy - 1)) + line((3, cy - 1), (5, cy + 1))
+    if kind == 2:
+        return line((1, cy - 1), (3, cy + 1)) + line((3, cy + 1), (5, cy - 1))
+    return [(2, cy - 2), (3, cy - 2), (4, cy - 2), (1, cy - 1), (5, cy - 1), (1, cy), (5, cy), (1, cy + 1), (5, cy + 1), (2, cy + 2), (3, cy + 2), (4, cy + 2)]
 
 
 def gj(v):
-    p = [(x, 1) for x in range(15)] + [(x, 14) for x in range(15)]
-    for y in range(2, 14):
-        p += [(0, y), (14, y), (7, y)]
-    one = [(6, 6), (5, 5), (4, 4), (4, 3), (3, 2), (4, 2), (5, 2)]
-    zero = [(6, 6), (5, 5), (3, 2), (4, 2), (5, 2), (3, 3), (5, 3), (3, 4), (4, 4), (5, 4)]
-    for bit, right, low in ((8, 0, 0), (4, 1, 0), (2, 0, 1), (1, 1, 1)):
-        for x, y in (one if v & bit else zero):
-            p.append(((14 - x) if right else x, (15 - y) if low else y))
-    return sorted(set(p))
+    pts = {(3, y) for y in range(1, 15)}
+    pts.update(_mark(v >> 2, 4)); pts.update(_mark(v & 3, 11))
+    return sorted(pts)

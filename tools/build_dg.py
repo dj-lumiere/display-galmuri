@@ -31,7 +31,7 @@ HALF, FULL = 8, 16
 PUA_PZ, PUA_GJ = 0xF100, 0xF110      # 평자 0-F and 갖은자 0-F (Galmuri uses U+E000-E0DB and U+F020-F03D)
 R = 0.42 * UNIT            # a dot's radius at 400 (0.84 of the pitch: the dots almost touch, the grid stays visible)
 R_THIN, R_BLACK = 0.225 * UNIT, 0.55 * UNIT   # at 100 and 900
-VER = "Version 1.003"
+VER = "Version 1.004"
 COPY = ("Copyright (c) 2019-2025 Lee Minseo (Galmuri, quiple@quiple.dev). "
         "Copyright 2026 dj-lumiere (the dot-matrix version).")
 LIC = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
@@ -82,7 +82,7 @@ def build(out_dir, led):
     glyphs["grid.full"] = composite([(r, c) for r in range(ROWS) for c in range(FULL)], "dot.off"); adv["grid.full"] = (FULL * UNIT, 0)
     import hexdigits as HX
     extra = {PUA_PZ + v: ("half", [(y, x) for x, y in HX.pz(v)]) for v in range(16)}
-    extra.update({PUA_GJ + v: ("full", [(y, x) for x, y in HX.gj(v)]) for v in range(16)})
+    extra.update({PUA_GJ + v: ("half", [(y, x) for x, y in HX.gj(v)]) for v in range(16)})   # (갖은자 half width since 1.004)
     cmap, layers, lit = {}, {}, []
     for cp in sorted(cm):
         if cp < 0x20 or 0xD800 <= cp <= 0xDFFF:
