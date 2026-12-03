@@ -40,17 +40,27 @@ PZ_ROWS = {
 
 
 def pz(v):
-    return sorted((c, r) for r, row in enumerate(PZ_ROWS[v].split()) for c, x in enumerate(row) if x == "#")
+    pts = {(c, r) for r, row in enumerate(PZ_ROWS[v].split()) for c, x in enumerate(row) if x == "#"}
+    if v == 0:
+        # (a small + in the middle, Lumi 2026-12-03, so 마 is not the letter O)
+        pts |= {(2, 7), (3, 7), (4, 7), (3, 6), (3, 8)}
+    if v == 8:
+        # (a true lozenge, Lumi 2026-12-03: its points on rows 1 and 13 and columns 0 and 6, 1:2 sides, the stem through it)
+        side = [3, 2, 2, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3]
+        pts = {(c, r + 1) for r, c in enumerate(side)} | {(6 - c, r + 1) for r, c in enumerate(side)} | {(3, r) for r in range(1, 14)}
+    return sorted(pts)
 
 
 def _mark(kind, cy):
+    # (seven wide on columns 0-6 like the 평자, Lumi 2026-12-03: a bar, a 1:1 ∧ or ∨ over four rows, a ring)
     if kind == 0:
-        return [(x, cy) for x in range(1, 6)]
+        return [(x, cy) for x in range(7)]
     if kind == 1:
-        return line((1, cy + 1), (3, cy - 1)) + line((3, cy - 1), (5, cy + 1))
+        return line((0, cy + 1), (3, cy - 2)) + line((3, cy - 2), (6, cy + 1))
     if kind == 2:
-        return line((1, cy - 1), (3, cy + 1)) + line((3, cy + 1), (5, cy - 1))
-    return [(2, cy - 2), (3, cy - 2), (4, cy - 2), (1, cy - 1), (5, cy - 1), (1, cy), (5, cy), (1, cy + 1), (5, cy + 1), (2, cy + 2), (3, cy + 2), (4, cy + 2)]
+        return line((0, cy - 1), (3, cy + 2)) + line((3, cy + 2), (6, cy - 1))
+    return ([(x, cy - 2) for x in range(1, 6)] + [(x, y) for x in (0, 6) for y in range(cy - 1, cy + 2)]
+            + [(x, cy + 2) for x in range(1, 6)])
 
 
 def gj(v):

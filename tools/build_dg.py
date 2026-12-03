@@ -130,6 +130,22 @@ def build(out_dir, led):
         if led:
             glyphs[name + ".lit"] = composite(cells); adv[name + ".lit"] = (w, 0); lit.append(name + ".lit")
             layers[name] = [("grid.full" if kind == "full" else "grid.half", 0), (name + ".lit", 0xFFFF)]
+    # (coding ligatures, Lumi 2026-12-03: each as wide as the letters it replaces, so the columns stay; ligs.py)
+    import ligs as LG
+    fea = []
+    for seq, draw_lig in LG.LIGS.items():
+        n = len(seq); g = draw_lig()
+        name = "lig." + "_".join(f"{ord(c):04X}" for c in seq)
+        cells = [(r, c) for r, c in zip(*np.nonzero(g))]
+        glyphs[name] = composite(cells); adv[name] = (n * HALF * UNIT, 0); order.append(name)
+        if led:
+            grid = f"grid.x{n}"
+            if grid not in glyphs:
+                glyphs[grid] = composite([(r, c) for r in range(ROWS) for c in range(n * HALF)], "dot.off")
+                adv[grid] = (n * HALF * UNIT, 0); order.append(grid)
+            glyphs[name + ".lit"] = composite(cells); adv[name + ".lit"] = (n * HALF * UNIT, 0); lit.append(name + ".lit")
+            layers[name] = [(grid, 0), (name + ".lit", 0xFFFF)]
+        fea.append("    sub " + " ".join(cmap[ord(c)] for c in seq) + f" by {name};")
     order += lit
     fam = "DisplayGalmuri LED" if led else "DisplayGalmuri"
     ps = fam.replace(" ", "") + "-Regular"
@@ -178,6 +194,11 @@ def build(out_dir, led):
             # (the left side bearing is the ink's left edge: left at 0, FreeType moved the colour layers by it)
             fb.font["hmtx"][n] = (fb.font["hmtx"][n][0], g.xMin)
     os.makedirs(out_dir, exist_ok=True)
+    from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+    body = "\n".join(sorted(fea, key=lambda s: -s.count(" uni")))          # (the longest first)
+    addOpenTypeFeaturesFromString(fb.font, "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
+                                  f"lookup ligs {{\n{body}\n}} ligs;\nfeature liga {{ lookup ligs; }} liga;\n"
+                                  "feature calt { lookup ligs; } calt;\n")
     path = os.path.join(out_dir, ps + ".ttf"); fb.save(path)
     print(path, len(order), "glyphs", os.path.getsize(path) // 1024, "KB")
 

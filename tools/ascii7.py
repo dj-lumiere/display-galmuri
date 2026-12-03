@@ -81,12 +81,14 @@ def _slant(cols, w=7):
 
 # (/ and \ two rows a column on rows 1-14, so the slant is even; < and > at 1:1 on rows 2-12, their point on the
 # capitals' middle; Lumi 2026-12-03)
-WIDE["/"] = _slant([6 - i // 2 for i in range(14)])
-WIDE["\\"] = _slant([i // 2 for i in range(14)])
+# (gentler, Lumi 2026-12-03: two rows, one row, two rows ... a column, rows 2-12, its middle on the capitals' middle)
+_GENTLE = [c for c, k in zip(range(7), (2, 1, 2, 1, 2, 1, 2)) for _ in range(k)]
+WIDE["/"] = _slant([6 - c for c in _GENTLE])
+WIDE["\\"] = _slant(_GENTLE)
 # (six wide, the open side kept a column in, so <> does not close into a lozenge)
 WIDE["<"] = _slant([5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5])
 WIDE[">"] = _slant([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])
-TOPS.update({"/": 1, "\\": 1, "<": 2, ">": 2})
+TOPS.update({"/": 2, "\\": 2, "<": 2, ">": 2})
 
 G = {}
 for ch, rows in A13.G.items():
