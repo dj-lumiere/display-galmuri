@@ -18,14 +18,16 @@ import pix_dots as P
 
 SRC = os.environ.get("GALMURI_MONO11", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dl_galmuri/x/GalmuriMono11.ttf"))
 SRC14 = os.environ.get("GALMURI14", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dl_galmuri/x/Galmuri14.ttf"))
-import ascii16 as A16
-import extra16 as E16
+import ascii7 as A7
+import ext7 as X7
 UNIT = 100                 # GalmuriMono11: a pixel is 100 units (12 px em, UPM 1200)
 # (the cell 8 x 16 half width and 16 x 16 full width, Lumi 2026-12-03: GalmuriMono11's 6 x 14 and 12 x 14 set in the
 # middle, one dot of margin above and below and one (half) or two (full) at each side; the baseline under row 13)
 # (1 em = 14.55 dots: 1.1 times 1.002's size, where the whole 16-dot cell was the em and text looked small in the
 # Windows font preview, Lumi 2026-12-03; the line is 16 dots, 1.1 em)
-UPM, ASC, DESC = 1455, 1300, -300
+# (the baseline under row 13: one row of ascent over the 평자, two of descent, Lumi 2026-12-03; the Latin set on it)
+UPM, ASC, DESC = 1455, 1400, -200
+LOWER = 1      # rows the half-width Latin and signs move down to stand on that baseline (box drawing and blocks stay)
 ROWS = 16
 HALF, FULL = 8, 16
 PUA_PZ, PUA_GJ = 0xF100, 0xF110      # 평자 0-F and 갖은자 0-F (Galmuri uses U+E000-E0DB and U+F020-F03D)
@@ -97,16 +99,18 @@ def build(out_dir, led):
         # (the cell filled, Lumi 2026-12-03: printable ASCII drawn by hand at 평자's height, full-width glyphs from
         # Galmuri14 (14 x 14 ink in the 16 x 16 cell), the rest GalmuriMono11's glyph set in the middle)
         g14 = P.grid(SRC14, chr(cp), UNIT) if full else None
-        e16 = None if full or chr(cp) in A16.G else E16.cells(cp)
-        if not full and chr(cp) in A16.G:
-            cells = [(r, c) for r, row in enumerate(A16.G[chr(cp)]) for c, ch in enumerate(row) if ch == "#"]
+        # (the Latin in a 7 x 13 box like the 평자, on the baseline under row 13: ascii7, and ext7 for accented Latin,
+        # the hand-drawn letters and signs, box drawing and blocks)
+        e16 = None if full or chr(cp) in A7.G else X7.cells(cp)
+        if not full and chr(cp) in A7.G:
+            cells = [(r, c) for r, row in enumerate(A7.G[chr(cp)]) for c, ch in enumerate(row) if ch == "#"]
         elif e16 is not None:
-            cells = list(e16)              # (accented Latin, hand-drawn signs, box drawing and blocks: extra16)
+            cells = list(e16)
         elif g14 is not None and g14.shape[1] == 15:
             cells = [(r, c) for r, c in zip(*np.nonzero(g14[:16, :15]))]
         else:
             dx = 2 if full else 1
-            cells = [(r + 1, c + dx) for r, c in zip(*np.nonzero(g[:14]))]
+            cells = [(r + 1 + (0 if full else LOWER), c + dx) for r, c in zip(*np.nonzero(g[:14]))]
         w = (FULL if full else HALF) * UNIT
         glyphs[name] = composite(cells); adv[name] = (w, 0)
         g = np.zeros((ROWS, FULL if full else HALF), bool)
