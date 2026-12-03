@@ -44,6 +44,9 @@ def pz(v):
     if v == 0:
         # (a small + in the middle, Lumi 2026-12-03, so 마 is not the letter O)
         pts |= {(2, 7), (3, 7), (4, 7), (3, 6), (3, 8)}
+    if v == 15:
+        # (the stem the full height, Lumi 2026-12-03: a straight line runs to its end)
+        pts |= {(3, r) for r in range(1, 14)}
     if v == 8:
         # (a true lozenge, Lumi 2026-12-03: its points on rows 1 and 13 and columns 0 and 6, 1:2 sides, the stem through it)
         side = [3, 2, 2, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3]
