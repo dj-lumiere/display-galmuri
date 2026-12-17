@@ -26,7 +26,7 @@ DATA = {"blocks": blocks, "hanja": hanja, "ligs": LIGS, "order": ORDER, "total":
 
 PAGE = r"""<title>DisplayGalmuri</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* LAYOUT: one dark LED room. A sticky header holds the controls and the tabs, each tab one section below it */
 @font-face { font-family: "DG LED"; src: url("@FDIR@/DisplayGalmuriLED.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
