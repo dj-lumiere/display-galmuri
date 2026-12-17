@@ -33,7 +33,7 @@ HALF, FULL = 8, 16
 PUA_PZ, PUA_GJ = 0xF100, 0xF110      # 평자 0-F (U+F110-F11F held the 갖은자 until 1.005) (Galmuri uses U+E000-E0DB and U+F020-F03D)
 R = 0.42 * UNIT            # a dot's radius at 400 (0.84 of the pitch: the dots almost touch, the grid stays visible)
 R_THIN, R_BLACK = 0.225 * UNIT, 0.55 * UNIT   # at 100 and 900
-VER = "Version 1.005"
+VER = "Version 1.006"
 COPY = ("Copyright (c) 2019-2025 Lee Minseo (Galmuri, quiple@quiple.dev). "
         "Copyright 2026 dj-lumiere (the dot-matrix version).")
 LIC = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
